@@ -1,0 +1,27 @@
+# Editor defaults, per-language overrides.
+# Consumed by bin/editor-defaults; no network access required.
+
+[global]
+charset = "utf-8"
+end_of_line = "lf"
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = "space"
+indent_size = 2
+
+[shell]
+indent_style = "space"
+indent_size = 2
+switch_case_indent = false
+
+[python]
+indent_size = 4
+max_line_length = 88
+
+[go]
+indent_style = "tab"
+indent_size = 4
+
+[rust]
+indent_size = 4
+max_line_length = 100
