@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Render editor rules from config/editor-defaults.toml.
+
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "${here}/.." && pwd)"
+
+# shellcheck source=../lib/emit.sh
+. "${root}/lib/emit.sh"
+
+usage() {
+  cat <<'TEXT'
+usage: editor-defaults [--root DIR] [--format ini|json] [--list] [--check]
+
+  --root DIR      project root that holds config/editor-defaults.toml
+  --format ini    render .editorconfig style blocks (default)
+  --format json   render a JSON document of sections and keys
+  --list          print configured section names
+  --check         print the glob each section maps to
+TEXT
+}
+
+format="ini"
+mode="render"
+target="$root"
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --root)
+      [ "$#" -ge 2 ] || die "missing value for --root"
+      target="$2"
+      shift 2
+      ;;
+    --format)
+      [ "$#" -ge 2 ] || die "missing value for --format"
+      format="$2"
+      shift 2
+      ;;
+    --list)
+      mode="list"
+      shift
+      ;;
+    --check)
+      mode="check"
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown argument: $1"
+      ;;
+  esac
+done
+
+case "$mode" in
+  list)
+    list_sections "$target"
+    ;;
+  check)
+    for section in $(list_sections "$target"); do
+      printf '%s -> %s\n' "$section" "$(glob_for "$section")"
+    done
+    ;;
+  render)
+    case "$format" in
+      ini) emit_ini "$target" ;;
+      json) emit_json "$target" ;;
+      *) die "unsupported format: $format" ;;
+    esac
+    ;;
+esac
